@@ -1,0 +1,140 @@
+<template>
+    <lightning-card title="Jira SetUp Wizard" style="width: auto;">
+        <lightning-tabset active-tab-value="one">
+            <lightning-tab label="Authentication" value="one">
+                <template if:true={showmessage}>
+                    <p style="color:#1b0ed1;font-size:14px;"> There is no Authentication Details please provide</p>
+                </template>
+                <template if:true={CustomObject}>
+                    <lightning-card style="padding-top: 1px;">
+                        <div style="margin-left:13px; font-size: 13.5px;">
+                            <p> Jira UserName :&nbsp;&nbsp;{integrationdata.Jira_UserName__c}</p>
+
+                            <p>Jira URL :&nbsp;&nbsp;{integrationdata.Jira_URL__c}</p>
+
+                            <p>JiraAPIToken :&nbsp;&nbsp;{integrationdata.Jira_API_Token__c}</p>
+                        </div>
+                    </lightning-card>
+                </template>
+                <template if:true={customFormModal}>
+                    <div style="margin-left: 10px;margin-right: 700px;">
+
+                        <lightning-input label="Jira UserName" value={integrationdata.Jira_UserName__c} name="jirauser"
+                            onchange={HandleChange}></lightning-input>
+
+                        <lightning-input label="JiraURL" value={integrationdata.Jira_URL__c} name="jiraURL"
+                            onchange={HandleChange}></lightning-input>
+
+                        <lightning-input label="JiraAPIToken" value={integrationdata.Jira_API_Token__c}
+                            name="jiraAPIToken" onchange={HandleChange} type="password"></lightning-input>
+
+                        <div style="margin-top: 15px;margin-left: 15px;">
+                            <lightning-button type="brand" label="Save" variant="brand" size="small"
+                                onclick={SubmitesecondAction}></lightning-button>
+                            <lightning-button style="margin-left: 10px;" type="brand" label="Cancel" variant="brand"
+                                size="small" onclick={canselpopupmodel}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+                <template if:false={paragraffalse}>
+                    <lightning-button label="Edit" data-name="jiracreds" variant="brand" onclick={customShowModalPopup}>
+                    </lightning-button>
+                </template>
+            </lightning-tab>
+            <lightning-tab label="Mapping" value="two">
+                <template if:true={showmappingdetails}>
+                    <p style="color:#310ae0;font-size:14px;"> There is no Mapping Details please provide</p>
+                </template>
+                <template if:false={mappingobject}>
+                    <div style="margin-left:13px;font: size 15px;">
+                        <template for:each={custommapping} for:item="mappingdata">
+                            <p key={mappingdata.id}>
+                                ProjectKey :&nbsp;&nbsp;{mappingdata.Jira_Project_Key__c}
+                            </p>
+                            <p key={mappingdata.id}>
+                                JiraType :&nbsp;&nbsp;{mappingdata.Jira_Type__c}
+                            </p>
+                            <p key={mappingdata.id}>
+                                Salesforce Project :&nbsp;&nbsp;{mappingdata.Salesforce_Project__c}
+                            </p>
+                            <p key={mappingdata.id}>
+                                SFDC Type :&nbsp;&nbsp;{mappingdata.SFDC_Type__c}
+                            </p>
+                        </template>
+                    </div>
+                    <template if:false={objectmappingbutton}>
+                        <div style="margin-top: 10px;margin-left: 12px;">
+                            <lightning-button label="Edit" data-name="fileds" variant="brand"
+                                onclick={customShowModalPopup}></lightning-button>
+                        </div>
+                    </template>
+                </template>
+                <template if:true={objectmodel}>
+                            <lightning-layout multiple-rows horizontal-align="spread">
+                                <lightning-layout-item size="12" small-device-size="4" large-device-size="6" medium-device-size="4">
+                                    <div class="slds-m-around_small">  
+                                         <lightning-input label="Jira Project Key" type="Jiraprojectkey" value={jiraObKey}
+                                        name="jiraprojectkey" onchange={HandleChange}></lightning-input>
+                                    <label for="FieldSelect" class="slds-form-element__label slds-no-flex">
+                                        <abbr title="required" class="slds-required">*</abbr>Jira Type
+                                    </label>
+                                    <select class="slds-select" name="optionSelect" onchange={changeHandler}>
+                                        <option>----None----</option>
+                                        <option value="Story">Story</option>
+                                        <option value="Task">Task</option>
+                                        <option value="Bug">Bug</option>
+                                        <option value="EPIC">EPIC</option>
+                                    </select>
+                                </div>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="12" small-device-size="4" large-device-size="6" medium-device-size="4">
+                                    <div class="slds-m-around_small">
+                                        <div>
+                                            <lightning-record-edit-form object-api-name="Case" onsuccess={handleSuccess}>
+                                                <div>
+                                                    <lightning-input-field name="jiraMappingsalesforceProject"
+                                                        field-name="Project__c" onchange={HandleChange}>
+                                                    </lightning-input-field>
+                                                </div>
+                                            </lightning-record-edit-form>
+                                            <div>
+                                            <label for="FieldSelect" class="slds-form-element__label slds-no-flex">
+                                                <abbr title="required" class="slds-required"
+                                                   >*</abbr>SFDC Type
+                                            </label>
+                                            <select class="slds-select" name="optionSelecttwo" onchange={changeHandler}>
+                                                <option>----None----</option>
+                                                <option value="Story">Story</option>
+                                                <option value="Task">Task</option>
+                                                <option value="Bug">Bug</option>
+                                                <option value="EPIC">EPIC</option>
+                                            </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </lightning-layout-item>
+                            </lightning-layout>
+                            <div >
+                                <div class="slds-align_absolute-center">
+                                    <lightning-button label="Save" variant="brand" size="small" onclick={submitAction}>
+                                    </lightning-button>
+                                    <lightning-button style="margin-left: 10px;" label="Cancel" variant="brand"
+                                        size="small" onclick={canselpopupmodeltwo}></lightning-button>
+                                </div>
+                            </div>
+                </template>
+            </lightning-tab>
+            <lightning-tab label="Sync Data" value="three" onclick={syncbutton}>
+                <template if:true={Loading}>
+                <div class="exampleHolder">
+                    <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                </div>
+            </template>
+                <template if:false={button}>
+                    <lightning-button label="Sync Projects" variant="success" onclick={handleClick}>
+                    </lightning-button>
+                </template>
+            </lightning-tab>
+        </lightning-tabset>
+    </lightning-card>
+</template>
